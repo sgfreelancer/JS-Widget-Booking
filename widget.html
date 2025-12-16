@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>JS Widget Booking</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <main class="container">
+    <h1>JS Booking Widget</h1>
+
+    <div id="hotel-booking-root"></div>
+
+    <!-- Replace with the provider's widget loader URL -->
+    <script src="https://booking.example.com/widget-loader.js" defer></script>
+
+    <script>
+      document.addEventListener('DOMContentLoaded', () => {
+        if (!window.BookingWidget) {
+          // If the provider script is not available locally, this will fail.
+          // The real provider exposes a BookingWidget API.
+          console.error('BookingWidget library not found. Replace the src with the provider script URL.');
+          // For demo, we can mount a placeholder:
+          const root = document.getElementById('hotel-booking-root');
+          root.innerHTML = '<p style="color:#666">Booking widget would load here (provider script missing).</p>';
+          return;
+        }
+
+        BookingWidget.init({
+          container: '#hotel-booking-root',
+          hotelId: 'HOTEL123',
+          apiKey: 'PUBLIC_API_KEY_GOES_HERE', // public only
+          locale: 'en',
+          currency: 'USD',
+          defaultDates: { checkin: '2026-01-10', checkout: '2026-01-12' },
+          defaultGuests: 2,
+          styles: {
+            primaryColor: '#1976d2',
+            fontFamily: 'Inter, system-ui, sans-serif'
+          },
+          onBookingSuccess: (booking) => {
+            console.log('booking success', booking);
+            // Redirect to confirmation page
+            window.location.href = '/booking-confirmation?bid=' + encodeURIComponent(booking.id);
+          },
+          onError: (err) => {
+            console.error('booking error', err);
+            alert('We could not complete the booking. Please try again.');
+          }
+        });
+      });
+    </script>
+  </main>
+</body>
+</html>

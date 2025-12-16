@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Inline Booking Form</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <main class="container">
+    <h1>Inline Booking Form</h1>
+
+    <form id="quick-book" class="form">
+      <label>
+        Check-in
+        <input type="date" id="checkin" name="checkin" required />
+      </label>
+      <label>
+        Check-out
+        <input type="date" id="checkout" name="checkout" required />
+      </label>
+      <label>
+        Guests
+        <input type="number" id="guests" name="guests" value="2" min="1" required />
+      </label>
+      <label>
+        Name
+        <input type="text" id="guestName" name="guestName" required />
+      </label>
+      <label>
+        Email
+        <input type="email" id="guestEmail" name="guestEmail" required />
+      </label>
+      <button type="submit">Book Now</button>
+    </form>
+
+    <div id="result" aria-live="polite"></div>
+  </main>
+
+  <script>
+    document.getElementById('quick-book').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const payload = {
+        hotelId: 'HOTEL123',
+        checkin: document.getElementById('checkin').value,
+        checkout: document.getElementById('checkout').value,
+        guests: parseInt(document.getElementById('guests').value, 10),
+        guestName: document.getElementById('guestName').value,
+        guestEmail: document.getElementById('guestEmail').value
+      };
+
+      const resultEl = document.getElementById('result');
+      resultEl.textContent = 'Submitting...';
+
+      try {
+        const resp = await fetch('/api/create-booking', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        if (!resp.ok) throw new Error('Booking failed: ' + resp.status);
+        const result = await resp.json();
+        if (result.redirectToPayment) {
+          window.location.href = result.redirectToPayment;
+        } else {
+          resultEl.textContent = 'Booking confirmed: ' + result.bookingId;
+        }
+      } catch (err) {
+        console.error(err);
+        resultEl.textContent = 'Unable to complete booking. Please try again later.';
+      }
+    });
+  </script>
+</body>
+</html>
